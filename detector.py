@@ -1,12 +1,11 @@
-
 import sys
 from functools import lru_cache
 from huggingface_hub import snapshot_download
 
 
+# Load the model once so it is not downloaded every time
 @lru_cache(maxsize=1)
 def load_detector():
-
     model_path = snapshot_download(
         "abacusai/Smaug-AI-Image-Detector"
     )
@@ -16,19 +15,16 @@ def load_detector():
 
     from smaug_image_detect import SmaugImageDetect
 
-    detector = SmaugImageDetect.from_pretrained(
-        model_path
-    )
-
-    return detector
+    model = SmaugImageDetect.from_pretrained(model_path)
+    return model
 
 
 def detect_image(image):
+    model = load_detector()
 
-    detector = load_detector()
+    score = float(model(image, crops=1))
 
-    score = float(detector(image))
-
+    # Keep the score between 0 and 1
     score = max(0.0, min(1.0, score))
 
     if score >= 0.5:
