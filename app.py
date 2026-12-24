@@ -1,4 +1,4 @@
--import streamlit as st
+import streamlit as st
 from PIL import Image
 from io import BytesIO
 from detector import detect_image
